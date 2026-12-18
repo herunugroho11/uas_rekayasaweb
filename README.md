@@ -1,4 +1,4 @@
-# SeminarKu
+﻿# SeminarKu
 
 Aplikasi manajemen seminar berbasis web menggunakan Laravel. SeminarKu membantu administrator mengelola kategori dan informasi seminar, sedangkan peserta dapat melihat seminar, melakukan pendaftaran, mengunggah bukti pembayaran, dan melihat tiket seminar.
 
@@ -47,13 +47,13 @@ Aplikasi manajemen seminar berbasis web menggunakan Laravel. SeminarKu membantu 
 Database yang digunakan bernama `db_seminarku`.
 
 Tabel utama:
-1. `users` – menyimpan akun pengguna dan role.
-2. `kategori_event` – menyimpan kategori seminar.
-3. `events` – menyimpan informasi seminar.
-4. `peserta` – menyimpan profil peserta.
-5. `pendaftaran` – menyimpan data pendaftaran dan kode tiket.
-6. `pembayaran` – menyimpan informasi pembayaran dan bukti pembayaran.
-7. `personal_access_tokens` – menyimpan token autentikasi API Sanctum.
+1. `users` â€“ menyimpan akun pengguna dan role.
+2. `kategori_event` â€“ menyimpan kategori seminar.
+3. `events` â€“ menyimpan informasi seminar.
+4. `peserta` â€“ menyimpan profil peserta.
+5. `pendaftaran` â€“ menyimpan data pendaftaran dan kode tiket.
+6. `pembayaran` â€“ menyimpan informasi pembayaran dan bukti pembayaran.
+7. `personal_access_tokens` â€“ menyimpan token autentikasi API Sanctum.
 
 Relasi utama:
 - Kategori event memiliki banyak event.
@@ -224,7 +224,7 @@ Hasil pengujian terakhir:
 
 ```text
 Tests: 13 passed (38 assertions)
-Duration: 4.69s
+Duration: 3.21s
 ```
 
 Pengujian mencakup:
