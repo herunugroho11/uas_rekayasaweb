@@ -113,8 +113,14 @@ class PembayaranController extends Controller
         $path = $disk->path($pembayaran->bukti_pembayaran);
         $mimeType = mime_content_type($path);
 
+        $allowedMimeTypes = [
+            'image/jpeg',
+            'image/png',
+            'application/pdf',
+        ];
+
         abort_unless(
-            $mimeType && str_starts_with($mimeType, 'image/'),
+            $mimeType && in_array($mimeType, $allowedMimeTypes, true),
             415,
             'Format file tidak didukung.'
         );

@@ -1,4 +1,4 @@
-﻿# SeminarKu
+# SeminarKu
 
 Aplikasi manajemen seminar berbasis web menggunakan Laravel. SeminarKu membantu administrator mengelola kategori dan informasi seminar, sedangkan peserta dapat melihat seminar, melakukan pendaftaran, mengunggah bukti pembayaran, dan melihat tiket seminar.
 
@@ -12,6 +12,10 @@ Aplikasi manajemen seminar berbasis web menggunakan Laravel. SeminarKu membantu 
 - API: REST API V1
 - Autentikasi API: Laravel Sanctum
 - Pengujian: PHPUnit
+
+**Alamat aplikasi online:**
+
+https://uas-rekayasaweb.ethiodeploy.xyz
 
 ## 2. Fitur Aplikasi
 
@@ -41,21 +45,24 @@ Aplikasi manajemen seminar berbasis web menggunakan Laravel. SeminarKu membantu 
 - Pencegahan pendaftaran seminar ganda.
 - Pembatasan percobaan login menggunakan throttle.
 - Validasi unggahan bukti pembayaran.
+- Pembatasan akses data berdasarkan hak pengguna.
 
 ## 3. Struktur Database
 
 Database yang digunakan bernama `db_seminarku`.
 
 Tabel utama:
-1. `users` â€“ menyimpan akun pengguna dan role.
-2. `kategori_event` â€“ menyimpan kategori seminar.
-3. `events` â€“ menyimpan informasi seminar.
-4. `peserta` â€“ menyimpan profil peserta.
-5. `pendaftaran` â€“ menyimpan data pendaftaran dan kode tiket.
-6. `pembayaran` â€“ menyimpan informasi pembayaran dan bukti pembayaran.
-7. `personal_access_tokens` â€“ menyimpan token autentikasi API Sanctum.
 
-Relasi utama:
+1. `users` – menyimpan akun pengguna dan role.
+2. `kategori_event` – menyimpan kategori seminar.
+3. `events` – menyimpan informasi seminar.
+4. `peserta` – menyimpan profil peserta.
+5. `pendaftaran` – menyimpan data pendaftaran dan kode tiket.
+6. `pembayaran` – menyimpan informasi pembayaran dan bukti pembayaran.
+7. `personal_access_tokens` – menyimpan token autentikasi API Sanctum.
+
+### Relasi Database
+
 - Kategori event memiliki banyak event.
 - Event termasuk dalam satu kategori.
 - User memiliki satu profil peserta.
@@ -69,7 +76,8 @@ Dokumentasi ERD tersedia pada:
 
 ## 4. Persyaratan Sistem
 
-Pastikan perangkat sudah memiliki:
+Perangkat yang digunakan untuk menjalankan aplikasi memerlukan:
+
 - PHP 8.3 atau versi yang sesuai.
 - Composer.
 - MySQL.
@@ -104,7 +112,7 @@ Buat application key:
 php artisan key:generate
 ```
 
-Sesuaikan konfigurasi database pada `.env`:
+Sesuaikan konfigurasi database pada file `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -145,17 +153,17 @@ Catatan: Jika database sudah berisi data proyek, jangan menjalankan `migrate:fre
 
 ### Administrator
 
-- Email: admin@seminarku.test
-- Password: Admin12345
+Akun administrator dibuat melalui `AdminSeeder`.
+
+- Email: `admin@seminarku.test`
+- Password: `Admin12345`
 - Role: admin
 
 ### Peserta
 
-- Email: peserta2@seminarku.test
-- Password: Peserta12345
-- Role: peserta
+Akun peserta dibuat melalui halaman registrasi aplikasi. Setelah berhasil mendaftar, peserta dapat login dan menggunakan fitur pendaftaran seminar.
 
-Akun tersebut merupakan akun pengujian lokal. Ganti password dan jangan gunakan akun contoh ini pada lingkungan produksi.
+Catatan: Akun contoh administrator digunakan untuk kebutuhan pengujian. Password harus diganti apabila aplikasi digunakan untuk kebutuhan sebenarnya.
 
 ## 7. Dokumentasi REST API V1
 
@@ -191,7 +199,8 @@ Seluruh endpoint API menggunakan prefix:
 
 `GET /api/v1/events?cari=Seminar&status=Dibuka`
 
-Parameter yang tersedia:
+Parameter filter yang tersedia:
+
 - `cari`
 - `status`
 - `kategori_event_id`
@@ -200,7 +209,7 @@ Endpoint yang memerlukan autentikasi menggunakan token Sanctum dengan format:
 
 `Authorization: Bearer TOKEN`
 
-Respons API menggunakan format JSON dengan informasi `success`, `message`, dan `data`. Validasi yang gagal menghasilkan HTTP 422.
+Respons API menggunakan format JSON yang memuat `success`, `message`, dan `data`. Kesalahan validasi menghasilkan HTTP 422.
 
 ### Postman Collection
 
@@ -208,7 +217,7 @@ File koleksi API tersedia di:
 
 `docs/SeminarKu_API.postman_collection.json`
 
-Koleksi berisi 10 request untuk menguji login, daftar seminar, detail seminar, tambah, ubah, hapus, riwayat pendaftaran, pendaftaran, dan logout.
+Koleksi tersebut berisi 10 request untuk pengujian autentikasi, daftar seminar, detail seminar, tambah, ubah, hapus, riwayat pendaftaran, pendaftaran, dan logout.
 
 ## 8. Pengujian Otomatis
 
@@ -224,10 +233,10 @@ Hasil pengujian terakhir:
 
 ```text
 Tests: 13 passed (38 assertions)
-Duration: 3.21s
 ```
 
 Pengujian mencakup:
+
 1. Pengujian bawaan Laravel.
 2. API menampilkan daftar seminar.
 3. Admin dapat melihat daftar event.
@@ -242,11 +251,11 @@ Pengujian mencakup:
 12. Peserta tidak dapat membuka dashboard admin.
 13. Admin tidak dapat membuka dashboard peserta.
 
-Seluruh pengujian tersebut berhasil dijalankan tanpa kegagalan.
+Seluruh pengujian tersebut berhasil dijalankan tanpa kegagalan pada pengujian terakhir.
 
 ## 9. Contoh Debugging
 
-### Kasus 1: Namespace declaration error
+### Kasus 1: Namespace Declaration Error
 
 Masalah:
 
@@ -262,7 +271,7 @@ Solusi:
 
 Membersihkan karakter di awal file dan menyimpan file menggunakan encoding UTF-8 tanpa BOM.
 
-### Kasus 2: Perbedaan nama field tanggal pada API
+### Kasus 2: Perbedaan Nama Field Tanggal pada API
 
 Masalah:
 
@@ -276,7 +285,7 @@ Solusi:
 
 Melakukan pemetaan field pada controller sebelum menyimpan data ke database serta menyesuaikan resource API dengan nama kolom yang benar.
 
-### Kasus 3: Pengujian halaman utama gagal
+### Kasus 3: Pengujian Halaman Utama Gagal
 
 Masalah:
 
@@ -290,47 +299,56 @@ Solusi:
 
 Menyesuaikan pengujian agar memeriksa redirect ke `/login`, sesuai perilaku aplikasi.
 
-## 10. Deployment dan Simulasi Konfigurasi Produksi
+## 10. Deployment Aplikasi
 
-Aplikasi dikembangkan dan diuji melalui server lokal Laravel. Deployment ke hosting atau domain publik belum dilakukan. Bagian ini merupakan dokumentasi simulasi persiapan deployment.
+Aplikasi SeminarKu telah berhasil di-deploy menggunakan layanan hosting EthioDeploy.
 
-### Persiapan konfigurasi produksi
+### Informasi Deployment
 
-Contoh konfigurasi lingkungan produksi:
+- Platform hosting: EthioDeploy
+- Repository GitHub: `https://github.com/herunugroho11/uas_rekayasaweb`
+- Alamat aplikasi: `https://uas-rekayasaweb.ethiodeploy.xyz`
+- Database produksi: MySQL dari layanan database EthioDeploy.
+
+### Konfigurasi Lingkungan Produksi
+
+Aplikasi produksi menggunakan konfigurasi lingkungan berikut:
 
 ```env
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://domain-aplikasi.example
+APP_URL=https://uas-rekayasaweb.ethiodeploy.xyz
 ```
 
-Konfigurasi database harus disesuaikan dengan database yang disediakan oleh layanan hosting.
+### Proses Deployment
 
-### Tahapan simulasi deployment
+Tahapan deployment yang dilakukan:
 
-1. Menyiapkan hosting atau server yang mendukung PHP dan MySQL.
-2. Mengunggah source code aplikasi ke server.
-3. Menginstal dependensi Composer menggunakan `composer install --no-dev --optimize-autoloader`.
-4. Mengatur file `.env` sesuai konfigurasi server.
-5. Membuat application key dan menyiapkan database.
-6. Menjalankan migrasi pada database tujuan.
-7. Membuat symbolic link penyimpanan menggunakan `php artisan storage:link`.
-8. Memastikan folder `storage` dan `bootstrap/cache` memiliki izin tulis.
-9. Mengaktifkan HTTPS.
-10. Menjalankan optimasi aplikasi.
+1. Mengunggah source code melalui repository GitHub.
+2. Menghubungkan repository dengan layanan EthioDeploy.
+3. Menyiapkan database MySQL pada layanan hosting.
+4. Mengatur konfigurasi lingkungan aplikasi.
+5. Menyiapkan application key.
+6. Menjalankan migrasi dan seeder pada database produksi.
+7. Menjalankan aplikasi melalui perintah startup hosting.
+8. Memastikan aplikasi dapat diakses melalui domain publik.
 
-Perintah optimasi:
+Perintah startup yang digunakan:
 
-```powershell
-php artisan optimize
+```bash
+php artisan migrate --force && php artisan db:seed --force && ethiodeploy-start
 ```
 
-### Hasil dan batasan simulasi
+### Hasil Deployment
 
-Tahapan konfigurasi produksi dan perintah deployment telah didokumentasikan sebagai simulasi. Aplikasi belum benar-benar dipasang pada hosting atau domain publik. Pengujian fungsional dilakukan pada lingkungan lokal.
+Aplikasi berhasil dijalankan pada domain publik dan telah diuji secara langsung melalui browser.
+
+Pengujian mencakup login administrator, login peserta, pengelolaan kategori dan seminar, pendaftaran seminar, unggah bukti pembayaran, serta verifikasi pembayaran oleh administrator.
+
+Alamat aplikasi:
+
+https://uas-rekayasaweb.ethiodeploy.xyz
 
 ## 11. Penutup
 
-SeminarKu merupakan aplikasi pengelolaan seminar berbasis Laravel yang menerapkan konsep autentikasi, otorisasi berdasarkan role, relasi database, CRUD, validasi, REST API, token Sanctum, serta pengujian otomatis.
-
-Aplikasi ini dikembangkan sebagai proyek Ujian Akhir Semester mata kuliah Rekayasa Web.
+SeminarKu merupakan aplikasi pengelolaan seminar berbasis Laravel yang menerapkan konsep autentikasi, otorisasi berdasarkan role, relasi database, CRUD
