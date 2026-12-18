@@ -63,6 +63,10 @@ Relasi utama:
 - Event dapat memiliki banyak pendaftaran.
 - Pendaftaran memiliki satu data pembayaran.
 
+Dokumentasi ERD tersedia pada:
+
+`docs/ERD_SeminarKu.md`
+
 ## 4. Persyaratan Sistem
 
 Pastikan perangkat sudah memiliki:
@@ -70,32 +74,33 @@ Pastikan perangkat sudah memiliki:
 - Composer.
 - MySQL.
 - Laragon atau server lokal sejenis.
+- Node.js dan NPM.
 - Postman untuk pengujian API.
 
 ## 5. Cara Instalasi
 
 Clone atau salin proyek ke komputer, kemudian masuk ke folder proyek.
 
-```bash
+```powershell
 cd uas_rekayasaweb
 ```
 
 Install dependensi:
 
-```bash
+```powershell
 composer install
 npm install
 ```
 
 Salin file konfigurasi:
 
-```bash
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
 Buat application key:
 
-```bash
+```powershell
 php artisan key:generate
 ```
 
@@ -114,27 +119,25 @@ Buat database `db_seminarku` melalui phpMyAdmin atau MySQL.
 
 Jalankan migrasi dan seeder:
 
-```bash
+```powershell
 php artisan migrate --seed
 ```
 
 Buat symbolic link untuk penyimpanan file:
 
-```bash
+```powershell
 php artisan storage:link
 ```
 
 Jalankan aplikasi:
 
-```bash
+```powershell
 php artisan serve
 ```
 
 Buka browser:
 
-```text
-http://127.0.0.1:8000
-```
+`http://127.0.0.1:8000`
 
 Catatan: Jika database sudah berisi data proyek, jangan menjalankan `migrate:fresh` karena perintah tersebut menghapus seluruh tabel dan data.
 
@@ -158,9 +161,7 @@ Akun tersebut merupakan akun pengujian lokal. Ganti password dan jangan gunakan 
 
 Seluruh endpoint API menggunakan prefix:
 
-```text
-/api/v1
-```
+`/api/v1`
 
 ### Autentikasi
 
@@ -188,9 +189,7 @@ Seluruh endpoint API menggunakan prefix:
 
 ### Contoh Filter Seminar
 
-```text
-GET /api/v1/events?cari=Seminar&status=Dibuka
-```
+`GET /api/v1/events?cari=Seminar&status=Dibuka`
 
 Parameter yang tersedia:
 - `cari`
@@ -199,9 +198,7 @@ Parameter yang tersedia:
 
 Endpoint yang memerlukan autentikasi menggunakan token Sanctum dengan format:
 
-```text
-Authorization: Bearer TOKEN
-```
+`Authorization: Bearer TOKEN`
 
 Respons API menggunakan format JSON dengan informasi `success`, `message`, dan `data`. Validasi yang gagal menghasilkan HTTP 422.
 
@@ -209,9 +206,7 @@ Respons API menggunakan format JSON dengan informasi `success`, `message`, dan `
 
 File koleksi API tersedia di:
 
-```text
-docs/SeminarKu_API.postman_collection.json
-```
+`docs/SeminarKu_API.postman_collection.json`
 
 Koleksi berisi 10 request untuk menguji login, daftar seminar, detail seminar, tambah, ubah, hapus, riwayat pendaftaran, pendaftaran, dan logout.
 
@@ -219,7 +214,7 @@ Koleksi berisi 10 request untuk menguji login, daftar seminar, detail seminar, t
 
 Pengujian dijalankan menggunakan perintah:
 
-```bash
+```powershell
 php artisan test
 ```
 
@@ -228,79 +223,111 @@ Database pengujian menggunakan SQLite in-memory agar pengujian tidak mengubah da
 Hasil pengujian terakhir:
 
 ```text
-Tests: 8 passed (21 assertions)
-Duration: 3.13s
+Tests: 13 passed (38 assertions)
+Duration: 4.69s
 ```
 
 Pengujian mencakup:
-1. Login administrator.
-2. Login peserta.
-3. Peserta tidak dapat membuka dashboard admin.
-4. Admin tidak dapat membuka dashboard peserta.
-5. API menampilkan daftar seminar.
-6. Peserta tidak dapat mendaftar seminar yang sama dua kali.
-7. Halaman utama mengarahkan pengunjung ke login.
-8. Pengujian bawaan Laravel.
+1. Pengujian bawaan Laravel.
+2. API menampilkan daftar seminar.
+3. Admin dapat melihat daftar event.
+4. Admin dapat menambahkan event.
+5. Admin dapat melihat detail event.
+6. Admin dapat memperbarui event.
+7. Admin dapat menghapus event.
+8. Halaman utama mengarahkan pengunjung ke login.
+9. Admin dapat login dan diarahkan ke dashboard admin.
+10. Peserta dapat login dan diarahkan ke dashboard peserta.
+11. Peserta tidak dapat mendaftar seminar yang sama dua kali.
+12. Peserta tidak dapat membuka dashboard admin.
+13. Admin tidak dapat membuka dashboard peserta.
+
+Seluruh pengujian tersebut berhasil dijalankan tanpa kegagalan.
 
 ## 9. Contoh Debugging
 
 ### Kasus 1: Namespace declaration error
 
 Masalah:
+
 ```text
 Namespace declaration statement has to be the very first statement
 ```
 
 Penyebab:
+
 Terdapat karakter kosong atau BOM sebelum deklarasi `namespace` pada file PHP.
 
 Solusi:
+
 Membersihkan karakter di awal file dan menyimpan file menggunakan encoding UTF-8 tanpa BOM.
 
 ### Kasus 2: Perbedaan nama field tanggal pada API
 
 Masalah:
+
 Data tanggal selesai tidak tersimpan atau tidak tampil sesuai harapan pada respons API.
 
 Penyebab:
+
 Nama field yang diterima API adalah `tanggal_sampai`, sedangkan kolom database menggunakan `tanggal_selesai`.
 
 Solusi:
+
 Melakukan pemetaan field pada controller sebelum menyimpan data ke database serta menyesuaikan resource API dengan nama kolom yang benar.
 
 ### Kasus 3: Pengujian halaman utama gagal
 
 Masalah:
+
 Pengujian mengharapkan HTTP 200, tetapi aplikasi memberikan HTTP 302.
 
 Penyebab:
+
 Halaman utama memang mengarahkan pengunjung yang belum login ke halaman login.
 
 Solusi:
+
 Menyesuaikan pengujian agar memeriksa redirect ke `/login`, sesuai perilaku aplikasi.
 
-## 10. Deployment dan Konfigurasi Produksi
+## 10. Deployment dan Simulasi Konfigurasi Produksi
 
-Aplikasi dikembangkan dan diuji melalui server lokal Laravel.
+Aplikasi dikembangkan dan diuji melalui server lokal Laravel. Deployment ke hosting atau domain publik belum dilakukan. Bagian ini merupakan dokumentasi simulasi persiapan deployment.
 
-Untuk persiapan deployment:
-- Gunakan database produksi.
-- Sesuaikan konfigurasi `.env`.
-- Atur `APP_ENV=production`.
-- Atur `APP_DEBUG=false`.
-- Gunakan `APP_URL` sesuai domain.
-- Jalankan migrasi pada database tujuan.
-- Jalankan `php artisan storage:link`.
-- Pastikan folder storage dan bootstrap/cache memiliki izin tulis.
-- Aktifkan HTTPS pada server produksi.
+### Persiapan konfigurasi produksi
+
+Contoh konfigurasi lingkungan produksi:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://domain-aplikasi.example
+```
+
+Konfigurasi database harus disesuaikan dengan database yang disediakan oleh layanan hosting.
+
+### Tahapan simulasi deployment
+
+1. Menyiapkan hosting atau server yang mendukung PHP dan MySQL.
+2. Mengunggah source code aplikasi ke server.
+3. Menginstal dependensi Composer menggunakan `composer install --no-dev --optimize-autoloader`.
+4. Mengatur file `.env` sesuai konfigurasi server.
+5. Membuat application key dan menyiapkan database.
+6. Menjalankan migrasi pada database tujuan.
+7. Membuat symbolic link penyimpanan menggunakan `php artisan storage:link`.
+8. Memastikan folder `storage` dan `bootstrap/cache` memiliki izin tulis.
+9. Mengaktifkan HTTPS.
+10. Menjalankan optimasi aplikasi.
 
 Perintah optimasi:
 
-```bash
+```powershell
 php artisan optimize
 ```
 
-Catatan: Konfigurasi produksi harus disesuaikan kembali dengan layanan hosting yang digunakan.
+### Hasil dan batasan simulasi
+
+Tahapan konfigurasi produksi dan perintah deployment telah didokumentasikan sebagai simulasi. Aplikasi belum benar-benar dipasang pada hosting atau domain publik. Pengujian fungsional dilakukan pada lingkungan lokal.
 
 ## 11. Penutup
 
