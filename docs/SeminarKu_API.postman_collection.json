@@ -1,0 +1,538 @@
+{
+    "info":  {
+                 "name":  "SeminarKu API V1",
+                 "description":  "Dokumentasi REST API aplikasi SeminarKu untuk UAS Rekayasa Web. Berisi pengujian daftar seminar, detail, autentikasi Sanctum, CRUD event, riwayat pendaftaran, dan aturan bisnis pendaftaran. Base URL: http://127.0.0.1:8000",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://127.0.0.1:8000"
+                     },
+                     {
+                         "key":  "admin_token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "peserta_token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "event_id",
+                         "value":  "2"
+                     },
+                     {
+                         "key":  "created_event_id",
+                         "value":  ""
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "1. Daftar Seminar",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/events?cari=Seminar\u0026status=Dibuka\u0026kategori_event_id=1",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "events"
+                                                          ],
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "cari",
+                                                                   "value":  "Seminar"
+                                                               },
+                                                               {
+                                                                   "key":  "status",
+                                                                   "value":  "Dibuka"
+                                                               },
+                                                               {
+                                                                   "key":  "kategori_event_id",
+                                                                   "value":  "1"
+                                                               }
+                                                           ]
+                                             },
+                                     "description":  "Mengambil daftar seminar dengan filter pencarian, status, kategori, dan pagination.\nContoh respons: success=true, message=Daftar seminar berhasil diambil, data berisi daftar seminar, pagination berisi informasi halaman."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Status HTTP 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                   "pm.test(\u0027Format respons berhasil\u0027, function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "2. Detail Seminar",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/events/{{event_id}}",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "events",
+                                                              "{{event_id}}"
+                                                          ]
+                                             },
+                                     "description":  "Mengambil detail seminar berdasarkan ID.\nContoh respons: success=true dan data berisi id, kategori, nama_event, deskripsi, lokasi, tanggal, kuota, harga_tiket, poster, dan status."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Status HTTP 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                   "pm.test(\u0027Detail seminar tersedia\u0027, function () { pm.expect(pm.response.json().data).to.have.property(\u0027nama_event\u0027); });"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "3. Login Admin",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n    \"email\": \"admin@seminarku.test\",\n    \"password\": \"Admin12345\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/login",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "login"
+                                                          ]
+                                             },
+                                     "description":  "Login admin untuk mendapatkan token Sanctum. Token disimpan otomatis ke variabel admin_token."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Login admin berhasil\u0027, function () { pm.response.to.have.status(200); });",
+                                                                   "const json = pm.response.json();",
+                                                                   "pm.expect(json.success).to.eql(true);",
+                                                                   "pm.collectionVariables.set(\u0027admin_token\u0027, json.data.token);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "4. Tambah Seminar",
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{admin_token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n    \"kategori_event_id\": 1,\n    \"nama_event\": \"Seminar API Postman 2027\",\n    \"deskripsi\": \"Seminar untuk pengujian REST API SeminarKu.\",\n    \"lokasi\": \"Aula Universitas Pamulang\",\n    \"tanggal_mulai\": \"2027-04-20 09:00:00\",\n    \"tanggal_sampai\": \"2027-04-20 12:00:00\",\n    \"batas_pendaftaran\": \"2027-04-19 23:59:00\",\n    \"kuota\": 40,\n    \"harga_tiket\": 50000,\n    \"status\": \"Dibuka\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/events",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "events"
+                                                          ]
+                                             },
+                                     "description":  "Menambahkan seminar menggunakan autentikasi admin. Contoh respons sukses: HTTP 201, success=true, message=Seminar berhasil ditambahkan, data berisi seminar baru. ID seminar disimpan otomatis untuk request ubah dan hapus."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Seminar berhasil dibuat\u0027, function () { pm.response.to.have.status(201); });",
+                                                                   "const json = pm.response.json();",
+                                                                   "pm.expect(json.success).to.eql(true);",
+                                                                   "pm.collectionVariables.set(\u0027created_event_id\u0027, json.data.id);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "5. Ubah Seminar",
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{admin_token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "PUT",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n    \"nama_event\": \"Seminar API Postman 2027 - Diperbarui\",\n    \"deskripsi\": \"Data seminar telah diperbarui melalui Postman.\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/events/{{created_event_id}}",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "events",
+                                                              "{{created_event_id}}"
+                                                          ]
+                                             },
+                                     "description":  "Memperbarui data seminar yang baru dibuat. Contoh respons sukses: HTTP 200 dan success=true."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Seminar berhasil diperbarui\u0027, function () { pm.response.to.have.status(200); });",
+                                                                   "pm.expect(pm.response.json().success).to.eql(true);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "6. Hapus Seminar",
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{admin_token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "DELETE",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/events/{{created_event_id}}",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "events",
+                                                              "{{created_event_id}}"
+                                                          ]
+                                             },
+                                     "description":  "Menghapus seminar uji yang dibuat oleh request nomor 4. Hanya jalankan setelah request tambah dan ubah berhasil. Contoh respons sukses: HTTP 200 dan success=true."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Seminar berhasil dihapus\u0027, function () { pm.response.to.have.status(200); });",
+                                                                   "pm.expect(pm.response.json().success).to.eql(true);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "7. Login Peserta",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n    \"email\": \"peserta1@seminarku.test\",\n    \"password\": \"Peserta12345\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/login",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "login"
+                                                          ]
+                                             },
+                                     "description":  "Login peserta untuk mendapatkan token Sanctum. Token disimpan otomatis ke variabel peserta_token."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Login peserta berhasil\u0027, function () { pm.response.to.have.status(200); });",
+                                                                   "const json = pm.response.json();",
+                                                                   "pm.expect(json.success).to.eql(true);",
+                                                                   "pm.collectionVariables.set(\u0027peserta_token\u0027, json.data.token);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "8. Riwayat Pendaftaran Peserta",
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{peserta_token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/pendaftaran",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "pendaftaran"
+                                                          ]
+                                             },
+                                     "description":  "Mengambil riwayat pendaftaran milik peserta yang sedang login. Contoh respons sukses: HTTP 200, success=true, data berisi kode tiket, status, peserta, dan seminar."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Riwayat berhasil diambil\u0027, function () { pm.response.to.have.status(200); });",
+                                                                   "pm.expect(pm.response.json().success).to.eql(true);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "9. Daftar Seminar - Uji Pendaftar Ganda",
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{peserta_token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n    \"event_id\": 2\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/pendaftaran",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "pendaftaran"
+                                                          ]
+                                             },
+                                     "description":  "Pengujian aturan bisnis pendaftar ganda. Akun peserta1 sudah terdaftar pada event ID 2. Respons yang diharapkan: HTTP 422 dengan pesan Anda sudah terdaftar pada seminar ini."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Pendaftaran ganda ditolak\u0027, function () { pm.response.to.have.status(422); });",
+                                                                   "pm.test(\u0027Pesan validasi tersedia\u0027, function () { pm.expect(pm.response.json().message).to.exist; });"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "10. Logout Admin",
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{admin_token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/v1/logout",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "logout"
+                                                          ]
+                                             },
+                                     "description":  "Logout admin dan menghapus token Sanctum yang sedang digunakan. Contoh respons sukses: HTTP 200 dan success=true."
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\u0027Logout admin berhasil\u0027, function () { pm.response.to.have.status(200); });"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 }
+             ]
+}
