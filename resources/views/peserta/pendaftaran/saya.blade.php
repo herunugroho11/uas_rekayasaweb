@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Seminar Saya')
@@ -41,9 +40,19 @@
                         {{ $item->pembayaran->status }}
                     </p>
 
-                    <p style="color:#d97706;">
-                        Bukti pembayaran sudah dikirim dan menunggu verifikasi admin.
-                    </p>
+                    @if($item->pembayaran->status === 'Menunggu Verifikasi')
+                        <p style="color:#d97706;">
+                            Bukti pembayaran sudah dikirim dan menunggu verifikasi admin.
+                        </p>
+                    @elseif($item->pembayaran->status === 'Diterima')
+                        <p style="color:#16a34a;">
+                            Pembayaran berhasil diverifikasi. Pendaftaran seminar kamu telah dikonfirmasi.
+                        </p>
+                    @elseif($item->pembayaran->status === 'Ditolak')
+                        <p style="color:#dc2626;">
+                            Pembayaran ditolak oleh admin. Silakan hubungi admin untuk informasi lebih lanjut.
+                        </p>
+                    @endif
 
                 @elseif($item->event->harga_tiket > 0)
                     <p><strong>Status Pembayaran:</strong> Belum melakukan pembayaran</p>
