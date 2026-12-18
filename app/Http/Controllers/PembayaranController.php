@@ -22,14 +22,12 @@ class PembayaranController extends Controller
             ->firstOrFail();
 
         if ($pendaftaran->pembayaran) {
-            return redirect()
-                ->route('peserta.seminar.saya')
+            return redirect()->route('peserta.seminar.saya')
                 ->with('error', 'Pembayaran untuk seminar ini sudah pernah dikirim.');
         }
 
         if ($pendaftaran->event->harga_tiket <= 0) {
-            return redirect()
-                ->route('peserta.seminar.saya')
+            return redirect()->route('peserta.seminar.saya')
                 ->with('error', 'Seminar ini gratis dan tidak memerlukan pembayaran.');
         }
 
@@ -47,20 +45,20 @@ class PembayaranController extends Controller
 
         if ($pendaftaran->pembayaran) {
             throw ValidationException::withMessages([
-                'bukti_pembayaran' => 'Pembayaran untuk seminar ini sudah dikirim.',
+                'bukti_pembayaran' => 'Pembayaran untuk seminar ini sudah dikirim.'
             ]);
         }
 
         if ($pendaftaran->event->harga_tiket <= 0) {
             throw ValidationException::withMessages([
-                'bukti_pembayaran' => 'Seminar gratis tidak memerlukan pembayaran.',
+                'bukti_pembayaran' => 'Seminar gratis tidak memerlukan pembayaran.'
             ]);
         }
 
         $data = $request->validated();
 
         $path = $request->file('bukti_pembayaran')
-            ->store('bukti-pembayaran', 'public');
+            ->store('bukti-pembayaran', 'local');
 
         try {
             DB::transaction(function () use ($pendaftaran, $data, $path) {
@@ -74,16 +72,58 @@ class PembayaranController extends Controller
                 ]);
 
                 $pendaftaran->update([
-                    'status' => 'Menunggu Verifikasi',
+                    'status' => 'Menunggu Verifikasi'
                 ]);
             });
         } catch (\Throwable $e) {
-            Storage::disk('public')->delete($path);
+            Storage::disk('local')->delete($path);
             throw $e;
         }
 
-        return redirect()
-            ->route('peserta.seminar.saya')
+        return redirect()->route('peserta.seminar.saya')
             ->with('success', 'Bukti pembayaran berhasil dikirim. Silakan tunggu verifikasi admin.');
+    }
+
+    public function bukti($id)
+    {
+        $pembayaran = Pembayaran::with('pendaftaran')->findOrFail($id);
+        $user = Auth::user();
+
+        abort_unless($user, 401);
+
+        if ($user->role === 'peserta') {
+            $peserta = $user->peserta;
+
+            abort_unless(
+                $peserta && (int) $pembayaran->pendaftaran->peserta_id === (int) $peserta->id,
+                403
+            );
+        } elseif ($user->role !== 'admin') {
+            abort(403);
+        }
+
+        $disk = Storage::disk('local');
+
+        abort_unless(
+            $disk->exists($pembayaran->bukti_pembayaran),
+            404,
+            'Bukti pembayaran tidak ditemukan.'
+        );
+
+        $path = $disk->path($pembayaran->bukti_pembayaran);
+        $mimeType = mime_content_type($path);
+
+        abort_unless(
+            $mimeType && str_starts_with($mimeType, 'image/'),
+            415,
+            'Format file tidak didukung.'
+        );
+
+        return response()->file($path, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

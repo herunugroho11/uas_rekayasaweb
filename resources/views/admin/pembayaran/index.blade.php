@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Verifikasi Pembayaran')
@@ -18,63 +17,47 @@
                     {{ $item->pendaftaran->event->nama_event }}
                 </h3>
 
-                <p>
-                    <strong>Nama Peserta:</strong>
-                    {{ $item->pendaftaran->peserta->nama_lengkap }}
-                </p>
-
-                <p>
-                    <strong>Email:</strong>
-                    {{ $item->pendaftaran->peserta->user->email }}
-                </p>
-
-                <p>
-                    <strong>Kode Tiket:</strong>
-                    {{ $item->pendaftaran->kode_tiket }}
-                </p>
-
-                <p>
-                    <strong>Metode Pembayaran:</strong>
-                    {{ $item->metode_pembayaran }}
-                </p>
-
-                <p>
-                    <strong>Jumlah Bayar:</strong>
-                    Rp {{ number_format($item->jumlah_bayar, 0, ',', '.') }}
-                </p>
-
-                <p>
-                    <strong>Tanggal Pembayaran:</strong>
-                    {{ $item->tanggal_bayar?->format('d-m-Y H:i') ?? '-' }}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-                    {{ $item->status }}
-                </p>
+                <p><strong>Nama Peserta:</strong> {{ $item->pendaftaran->peserta->nama_lengkap }}</p>
+                <p><strong>Email:</strong> {{ $item->pendaftaran->peserta->user->email }}</p>
+                <p><strong>Kode Tiket:</strong> {{ $item->pendaftaran->kode_tiket }}</p>
+                <p><strong>Metode Pembayaran:</strong> {{ $item->metode_pembayaran }}</p>
+                <p><strong>Jumlah Bayar:</strong> Rp {{ number_format($item->jumlah_bayar, 0, ',', '.') }}</p>
+                <p><strong>Tanggal Pembayaran:</strong> {{ $item->tanggal_bayar?->format('d-m-Y H:i') ?? '-' }}</p>
+                <p><strong>Status:</strong> {{ $item->status }}</p>
 
                 <div style="margin:18px 0;">
                     <strong>Bukti Pembayaran:</strong>
                     <br><br>
 
                     @php
+                        $disk = \Illuminate\Support\Facades\Storage::disk('local');
                         $ekstensi = strtolower(pathinfo($item->bukti_pembayaran, PATHINFO_EXTENSION));
+                        $gambarUri = null;
+
+                        if (in_array($ekstensi, ['jpg', 'jpeg', 'png']) && $disk->exists($item->bukti_pembayaran)) {
+                            $pathGambar = $disk->path($item->bukti_pembayaran);
+                            $mimeGambar = mime_content_type($pathGambar);
+
+                            if ($mimeGambar && in_array($mimeGambar, ['image/jpeg', 'image/png'])) {
+                                $gambarUri = 'data:' . $mimeGambar . ';base64,' . base64_encode($disk->get($item->bukti_pembayaran));
+                            }
+                        }
                     @endphp
 
-                    @if(in_array($ekstensi, ['jpg', 'jpeg', 'png']))
-                        <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}" target="_blank">
+                    @if($gambarUri)
+                        <a href="{{ $gambarUri }}" target="_blank">
                             <img
-                                src="{{ asset('storage/' . $item->bukti_pembayaran) }}"
+                                src="{{ $gambarUri }}"
                                 alt="Bukti Pembayaran"
-                                style="max-width:300px;max-height:300px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;"
+                                style="display:block;width:auto;height:auto;max-width:100%;max-height:450px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;"
                             >
                         </a>
                     @elseif($ekstensi === 'pdf')
-                        <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}" target="_blank">
+                        <a href="{{ route('admin.pembayaran.bukti', $item->id) }}" target="_blank">
                             Lihat Bukti Pembayaran PDF
                         </a>
                     @else
-                        <p>Format bukti pembayaran tidak dikenali.</p>
+                        <p style="color:#dc2626;">Bukti pembayaran tidak ditemukan atau format tidak didukung.</p>
                     @endif
                 </div>
 
@@ -98,23 +81,15 @@
                             style="display:block;width:100%;padding:10px;margin:8px 0 15px;border:1px solid #cbd5e1;border-radius:8px;"
                         ></textarea>
 
-                        <button
-                            type="submit"
-                            name="status"
-                            value="Diterima"
+                        <button type="submit" name="status" value="Diterima"
                             style="background:#15803d;color:white;border:0;padding:11px 18px;border-radius:8px;cursor:pointer;margin-right:8px;"
-                            onclick="return confirm('Terima pembayaran ini?')"
-                        >
+                            onclick="return confirm('Terima pembayaran ini?')">
                             Terima Pembayaran
                         </button>
 
-                        <button
-                            type="submit"
-                            name="status"
-                            value="Ditolak"
+                        <button type="submit" name="status" value="Ditolak"
                             style="background:#dc2626;color:white;border:0;padding:11px 18px;border-radius:8px;cursor:pointer;"
-                            onclick="return confirm('Tolak pembayaran ini?')"
-                        >
+                            onclick="return confirm('Tolak pembayaran ini?')">
                             Tolak Pembayaran
                         </button>
                     </form>
